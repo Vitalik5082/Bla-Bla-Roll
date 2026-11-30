@@ -198,7 +198,7 @@ textarea{resize:vertical;min-height:60px;}
       </div>
     </div>
     <div class="social-grid" style="grid-template-columns:1fr;max-width:200px;margin:8px auto 0;">
-      <a href="https://www.instagram.com/bla_bla_roll" target="_blank" class="social-btn">📷 Instagram @bla_bla_roll</a>
+      <a href="https://www.instagram.com/bla_bla_roll" target="_blank" class="social-btn" id="infoInstagram">📷 Instagram @bla_bla_roll</a>
     </div>
     <div class="footer">© Бла Бла Рол 2024</div>
   </div>
@@ -559,8 +559,8 @@ const HIDDEN_CATS_TEPLYK = ['Круасани','Напої','Салати','Хе
 // Контакти/адреса/графік — окремі для кожного домену (та ж БД меню, але це не в БД, тому прямо
 // тут). closedDays: 0=Нд,1=Пн...6=Сб (JS Date#getDay()).
 const SITE_INFO = {
-  blabla: {sub:'Роли та Піца · Могилів-Подільський', address:'Могилів-Подільський, Київська 12', phone:'+380680230871', hoursText:'10:00 – 22:00', daysText:'Пн–Нд', openMin:600, closeMin:1320, closedDays:[]},
-  teplyk: {sub:'Роли та Піца · Теплик', address:'Теплик', phone:'+380680186101', hoursText:'11:00 – 21:00', daysText:'Вт–Сб', openMin:660, closeMin:1260, closedDays:[0,1]}
+  blabla: {sub:'Роли та Піца · Могилів-Подільський', address:'Могилів-Подільський, Київська 12', phone:'+380680230871', hoursText:'10:00 – 22:00', daysText:'Пн–Нд', openMin:600, closeMin:1320, closedDays:[], instagram:'bla_bla_roll'},
+  teplyk: {sub:'Роли та Піца · Теплик', address:'Теплик, Лісна 16', phone:'+380680186101', hoursText:'11:00 – 21:00', daysText:'Вт–Сб', openMin:660, closeMin:1260, closedDays:[0,1], instagram:'bla_bla_roll_teplyk'}
 };
 function applySiteInfo(){
   const info=SITE_INFO[SITE];
@@ -571,6 +571,8 @@ function applySiteInfo(){
   set('headerSub',info.sub);
   const phoneEl=document.getElementById('infoPhone');
   if(phoneEl){phoneEl.href='tel:'+info.phone;phoneEl.textContent=info.phone+' 📲';}
+  const igEl=document.getElementById('infoInstagram');
+  if(igEl){igEl.href='https://www.instagram.com/'+info.instagram;igEl.textContent='📷 Instagram @'+info.instagram;}
 }
 function isHiddenForSite(item){
   if(SITE==='teplyk') return HIDDEN_CATS_TEPLYK.includes(item.category) || !!item.hidden_teplyk;
