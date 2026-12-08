@@ -168,7 +168,7 @@ textarea{resize:vertical;min-height:60px;}
       </div>
       <div class="header-info">
         <div class="header-sub" id="headerSub">Роли та Піца · Могилів-Подільський</div>
-        <div style="color:rgba(255,255,255,0.5);font-size:11px;letter-spacing:1px;margin-top:3px;">🛵 ДОСТАВКА</div>
+        <div id="deliveryBadge" style="color:rgba(255,255,255,0.5);font-size:11px;letter-spacing:1px;margin-top:3px;">🛵 ДОСТАВКА</div>
       </div>
     </div>
     <div style="padding:12px 12px 0;">
@@ -559,10 +559,21 @@ function applySiteInfo(){
   if(phoneEl){phoneEl.href='tel:'+info.phone;phoneEl.textContent=info.phone+' 📲';}
   const igEl=document.getElementById('infoInstagram');
   if(igEl){igEl.href='https://www.instagram.com/'+info.instagram;igEl.textContent='📷 Instagram @'+info.instagram;}
+  // Теплик — лише самовивіз, без доставки.
+  const delEl=document.getElementById('deliveryBadge');
+  if(delEl)delEl.style.display=(SITE==='teplyk')?'none':'';
 }
 function isHiddenForSite(item){
   if(SITE==='teplyk') return HIDDEN_CATS_TEPLYK.includes(item.category) || !!item.hidden_teplyk;
   return !!item.hidden_blabla;
+}
+// Теплик не має великих (L) піц — не окремі позиції, а варіант усередині item.variants, тому
+// фільтруємо тут, а не через hidden_teplyk (який ховає цілі позиції).
+function getDisplayVariants(item){
+  let v=[];
+  try{if(item.variants)v=JSON.parse(item.variants);}catch(e){}
+  if(SITE==='teplyk')v=v.filter(x=>x.label!=='L');
+  return v;
 }
 
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
@@ -661,7 +672,7 @@ function itemHTML(item,showDel=false){
       </div>
     </div>
     <div class="item-footer">
-      <div><div class="item-price" style="font-size:12px;line-height:1.8;">${(()=>{try{if(item.variants){const v=JSON.parse(item.variants);if(v.length>0)return v.map(x=>'<span>'+x.label+': '+x.price+'₴</span>').join('<br>');}return item.price+' грн';}catch(e){return item.price+' грн';}})()}</div>${item.weight?`<div class="item-weight">${sanitize(item.weight)}</div>`:''}</div>
+      <div><div class="item-price" style="font-size:12px;line-height:1.8;">${(()=>{const v=getDisplayVariants(item);if(v.length>0)return v.map(x=>'<span>'+x.label+': '+x.price+'₴</span>').join('<br>');return item.price+' грн';})()}</div>${item.weight?`<div class="item-weight">${sanitize(item.weight)}</div>`:''}</div>
       <div class="item-actions" onclick="event.stopPropagation()">
         ${showDel?`<button class="fav-btn" onclick="removeFav('${sn}')">🗑️</button>`:`<button class="fav-btn" onclick="toggleFav('${sn}',this)">${isFav?'❤️':'🤍'}</button>`}
         <button class="share-btn" onclick="shareItem('${sn}',${item.price})">↗</button>
@@ -688,8 +699,7 @@ function openItemModal(name){
   document.getElementById('itemModalWeight').textContent=item.weight||'';
   document.getElementById('itemModalMeta').innerHTML=badgesHTML(item);
 
-  let variants=[];
-  try{if(item.variants)variants=JSON.parse(item.variants);}catch(e){}
+  let variants=getDisplayVariants(item);
   const priceEl=document.getElementById('itemModalPrice');
   const variantsEl=document.getElementById('itemModalVariants');
   if(variants.length){
